@@ -14,6 +14,7 @@ import {
 	getTaxonomyTermsWithCacheHint,
 	getWidgetAreaWithCacheHint,
 	type CacheHint,
+	type PortableTextBlock,
 } from "emdash";
 import { PortableText } from "emdash/ui";
 import { formatDate, getLocale, localizePath, postPath } from "../utils/i18n";
@@ -79,7 +80,7 @@ function withPosts(terms: Term[]): Term[] {
 const sections: (
 	| { kind: "terms"; title?: string; taxonomy: "category" | "tag"; terms: Term[]; showCounts: boolean }
 	| { kind: "recent"; title?: string; posts: RecentEntry[] }
-	| { kind: "content"; title?: string; content: unknown }
+	| { kind: "content"; title?: string; content: PortableTextBlock[] }
 	| { kind: "menu"; title?: string; items: { label: string; url: string }[] }
 )[] = [];
 
@@ -104,7 +105,7 @@ for (const widget of area?.widgets ?? []) {
 	} else if (widget.componentId === "core:recent-posts" && recent) {
 		sections.push({ kind: "recent", title: widget.title, posts: recent.entries });
 	} else if (widget.type === "content") {
-		sections.push({ kind: "content", title: widget.title, content: widget.content });
+		sections.push({ kind: "content", title: widget.title, content: widget.content ?? [] });
 	} else if (widget.type === "menu") {
 		const menuResult = widget.menuName
 			? await getMenuWithCacheHint(widget.menuName, { locale })
