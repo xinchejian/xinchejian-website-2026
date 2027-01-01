@@ -35,6 +35,30 @@
 	],
 	// Keep the workers.dev address to tell DNS problems from app problems.
 	"workers_dev": true,
+	// Workers Logs + per-request invocation logs, Issues, and traces.
+	// `enabled` is the legacy master switch and `logs`/`traces`/`issues` are the
+	// current per-signal switches; both are set so neither interpretation of the
+	// config can flip logging off. Inheritable, but overridden in beta below.
+	// redact_query_string matters here: magic-link and OAuth callbacks carry
+	// one-time tokens in the query string, which must not land in logs.
+	"observability": {
+		"enabled": true,
+		"redact_query_string": true,
+		"logs": {
+			"enabled": true,
+			"head_sampling_rate": 1,
+			"invocation_logs": true,
+			"persist": true,
+		},
+		"traces": {
+			"enabled": true,
+			"head_sampling_rate": 1,
+			"persist": true,
+		},
+		"issues": {
+			"enabled": true,
+		},
+	},
 	// Public origin used by EmDash for passkeys, OAuth, CSRF, and setup. Only
 	// loopback hosts can run setup without it, so production needs it set.
 	"vars": {
@@ -107,6 +131,27 @@
 			},
 			"send_email": [{ "name": "EMAIL" }],
 			"limits": { "cpu_ms": 30000 },
+			// Beta opts out of Workers Logs, traces, and Issues. This has to
+			// repeat the whole object: `observability` inheritance is a wholesale
+			// replacement, not a deep merge, so a partial object here would drop
+			// the rest. Redaction stays on so any logs that do get captured are
+			// still stripped of query strings.
+			"observability": {
+				"enabled": false,
+				"redact_query_string": true,
+				"logs": {
+					"enabled": false,
+					"invocation_logs": false,
+					"persist": false,
+				},
+				"traces": {
+					"enabled": false,
+					"persist": false,
+				},
+				"issues": {
+					"enabled": false,
+				},
+			},
 			// Explicitly empty, not omitted: `triggers` is inherited by named
 			// environments, so leaving it out would give staging production's
 			// cron. Production already runs the shared database's scheduled
